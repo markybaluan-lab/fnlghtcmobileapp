@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { Button, TextInput } from 'react-native-paper';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -26,10 +26,11 @@ export default function HomeScreen() {
   return (
     <SafeAreaProvider>
       <SafeAreaView 
-        // style={{ flex: 1, flexDirection: 'column', justifyContent: 'center'}}
         style={styles.container}
       >
-        <View style={{  }} >         
+        <View  >
+          <Text style={styles.text}>IPCU SAFETY MONITOR</Text>
+          <Image style={styles.image} source={{ uri: 'https://reactnative.dev/img/tiny_logo.png' }} />         
           <TextInput 
             label="Email or Username"
             value={username}
@@ -56,9 +57,6 @@ export default function HomeScreen() {
               padding: 10
             }}
           />
-          {/* <View 
-            style={{ flex: 1, flexDirection: 'row', alignItems:'center' }}
-            > */}
             <Button
               icon='login'
               mode='contained'
@@ -69,7 +67,6 @@ export default function HomeScreen() {
               }}
               onPress={handleSubmit}
             >Login</Button>
-          {/* </View> */}
           
         </View>
       </SafeAreaView>
@@ -78,19 +75,11 @@ export default function HomeScreen() {
   );
 }
 
-// const CustomTitle = () => {
-//   return (
-//     <View style={{ flexDirection: 'column' }}>
-
-//     </View>
-//   )
-// }
 
 const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    // gap: 8,
   },
   stepContainer: {
     gap: 8,
@@ -122,5 +111,16 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'column',
     justifyContent: 'center'
+  },
+  image: {
+    width: 100,
+    height: 100,
+    margin: 10
+  },
+  text: {
+    margin: 10,
+    backgroundColor: '#fff',
+    
   }
+
 });
