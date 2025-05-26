@@ -110,17 +110,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     flexDirection: 'column',
-    justifyContent: 'center'
+    justifyContent: 'center',
   },
   image: {
     width: 100,
     height: 100,
-    margin: 10
+    margin: 10,
+    alignSelf: 'center'
   },
   text: {
     margin: 10,
     backgroundColor: '#fff',
-    
+    alignSelf: 'center'
   }
+
 
 });
