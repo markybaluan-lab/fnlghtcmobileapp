@@ -15,7 +15,7 @@ export default function HomeScreen() {
     try {
       console.log(`${username} and ${password}`);
       // router.navigate('/otp')
-      // router
+      // router sample
       
       router.navigate('/otp/otp')
     } catch (error) {
