@@ -7,6 +7,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 export default function Otp() {
   const [onetimepin, setOnetimepin] = useState("")
 
+  // test
   const router = useRouter()
   const handleSubmit = async () => {
     try {
