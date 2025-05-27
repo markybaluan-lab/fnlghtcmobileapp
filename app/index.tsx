@@ -17,6 +17,7 @@ export default function HomeScreen() {
       // router.navigate('/otp')
       // router sample
       
+      //sample update 05/27/25 4:40
       router.navigate('/otp/otp')
     } catch (error) {
       console.log(error);
