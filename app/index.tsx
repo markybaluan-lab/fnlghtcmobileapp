@@ -1,8 +1,8 @@
 import axios from "axios";
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
-import { Button, TextInput } from 'react-native-paper';
+import { Image, StyleSheet, View } from 'react-native';
+import { Button, Text, TextInput } from 'react-native-paper';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 export default function HomeScreen() {
@@ -28,47 +28,58 @@ export default function HomeScreen() {
       <SafeAreaView 
         style={styles.container}
       >
-        <View  >
-          <Text style={styles.text}>IPCU SAFETY MONITOR</Text>
-          <Image style={styles.image} source={{ uri: 'https://reactnative.dev/img/tiny_logo.png' }} />         
-          <TextInput 
-            label="Email or Username"
-            value={username}
-            onChangeText={username => setUsername(username)}
-            mode='outlined'
-            style={{
-              margin: 10
-            }}
-            contentStyle={{
-              padding: 10
-            }}
-          />
-          <TextInput 
-            label="Password"
-            value={password}
-            onChangeText={password => setPassword(password)}
-            secureTextEntry
-            right={<TextInput.Icon icon="eye"/>}
-            mode='outlined'
-            style={{
-              margin: 10
-            }}
-            contentStyle={{
-              padding: 10
-            }}
-          />
-            <Button
-              icon='login'
-              mode='contained'
+        {/* <View style={styles.view_login_main}> */}
+            <View style={styles.view_login_header} >
+              
+                           
+            </View>
+            <View style={styles.view_login_body}>
+              <View style={styles.view_title}>
+                <Image style={styles.image} source={{ uri: 'https://reactnative.dev/img/tiny_logo.png' }} />
+                <Text style={styles.text}>IPCU SAFETY MONITOR</Text>
+              </View>
+              <View style={styles.view_textbox_group}>
+                <TextInput 
+                  label="Email or Username"
+                  value={username}
+                  onChangeText={username => setUsername(username)}
+                  mode='outlined'
+                  style={{
+                    margin: 10
+                  }}
+                  contentStyle={{
+                    padding: 10
+                  }}
+                />
+                <TextInput 
+                  label="Password"
+                  value={password}
+                  onChangeText={password => setPassword(password)}
+                  secureTextEntry
+                  right={<TextInput.Icon icon="eye"/>}
+                  mode='outlined'
+                  style={{
+                    margin: 10
+                  }}
+                  contentStyle={{
+                    padding: 10
+                  }}
+                />
+                <Button
+                  icon='login'
+                  mode='contained'
+                  style={styles.button}
+                  onPress={handleSubmit}
+                >Login</Button>
+              </View>
+              
 
-              style={{
-                width: 200,
-                margin: 10
-              }}
-              onPress={handleSubmit}
-            >Login</Button>
-          
-        </View>
+            </View>
+            <View style={styles.view_login_main}>
+
+            </View>
+        {/* </View> */}
+        
       </SafeAreaView>
     </SafeAreaProvider>
    
@@ -113,16 +124,47 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   image: {
-    width: 100,
-    height: 100,
+    width: 80,
+    height: 80,
     margin: 10,
     alignSelf: 'center'
   },
   text: {
     margin: 10,
-    backgroundColor: '#fff',
+    alignSelf: 'center',
+    fontSize: 25
+  },
+  button: {
+    width: '50%',
+    margin: 10,
     alignSelf: 'center'
+  },
+  view_login_header: {
+    backgroundColor: 'red',
+    flex: 1,
+    flexDirection: 'column',
+    justifyContent: 'flex-end'
+  },
+  view_login_main: {
+    flex: 2,
+    backgroundColor:'darkorange'
+
+  },
+  view_login_body: {
+    flex: 3,
+    flexDirection: 'column',
+    justifyContent: 'center'
+    
+  },
+  view_title: {
+    backgroundColor: 'green',
+    height: '40%',
+    flex: 1,
+    flexDirection: 'column',
+    justifyContent: 'center'
+  },
+  view_textbox_group: {
+    backgroundColor: 'pink',
+    height: '60%'
   }
-
-
 });
