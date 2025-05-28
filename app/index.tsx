@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center'
   },
   title: {
-    fontSize: 35,
+    fontSize: 20,
     fontStyle: 'italic',
     color: '"1e1e1e',
     fontWeight: '700',
