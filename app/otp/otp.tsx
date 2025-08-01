@@ -14,7 +14,7 @@ export default function Otp() {
       console.log(`otp ${onetimepin} submit button was clicked`);
       router.navigate("/main/mainpage")
     } catch (error) {
-      console.log(error);
+      console.log(error); 
       
     }
   }
