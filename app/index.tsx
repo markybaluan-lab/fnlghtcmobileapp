@@ -1,289 +1,231 @@
-import axios from "axios";
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, Text, TextInput } from 'react-native-paper';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 export default function HomeScreen() {
-  const[email, setEmail] = useState("");
-  const [password, setPassword] = useState("")
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
 
-  const axios2 = axios
-  const router = useRouter()
   const handleSubmit = async () => {
     try {
-      console.log(`${email} and ${password}`);
-      // router.navigate('/otp')
-      // router sample
-      
-      //sample update 05/27/25 4:40
-      // sample
-      router.navigate('/otp/otp')
+      router.navigate('/otp/otp');
     } catch (error) {
       console.log(error);
-      
     }
-  }
+  };
+
   return (
-    <SafeAreaProvider>    
-          <SafeAreaView 
-            style={{
-             flex: 1, 
-             flexDirection: 'column', 
-             justifyContent: 'space-around'
-             }}>
-        
-            <View style={styles.view_login_header}>
-                
-                {/* <Image style={styles.image}
-                source={{  uri: 'https://reactnative.dev/img/tiny_logo.png' }}/>
-                
-                <Text style={styles.title}>H.A.I</Text>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <Image
+            style={styles.logo}
+            source={{ uri: 'https://reactnative.dev/img/tiny_logo.png' }}
+          />
+          <Text style={styles.headerTitle}>Sign Up to H.A.I</Text>
+          <Text style={styles.headerSubtitle}>
+            Welcome! Please login to continue.
+          </Text>
+        </View>
 
-                <TextInput
-                  label="Username, E-mail"
-                  value={email}
-                  onChangeText={email => setEmail(email)} 
-                  left={<TextInput.Icon icon="account"/>}           
-                  style={{
-                    marginHorizontal: 40,
-                    // marginVertical: 90,
-                    margin: 10,
-                    width: 290,
-                    height: 50,
-                    borderRadius: 90,
-                   
-                  }}
-                  mode='outlined'
-                  contentStyle={{
-                      padding: 10,         
-                  }}
+        <View style={styles.form}>
+          <TextInput
+            label="Username or E-mail"
+            value={email}
+            onChangeText={setEmail}
+            left={<TextInput.Icon icon="account" />}
+            style={styles.input}
+            mode="outlined"
+            contentStyle={{ padding: 10 }}
+            autoCapitalize="none"
+            autoCorrect={false}
+            theme={{ colors: { primary: '#1976d2' } }}
+          />
+          <TextInput
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            left={<TextInput.Icon icon="lock" />}
+            secureTextEntry={!showPassword}
+            right={
+              <TextInput.Icon
+                icon={showPassword ? "eye-off" : "eye"}
+                onPress={() => setShowPassword(!showPassword)}
+              />
+            }
+            style={styles.input}
+            mode="outlined"
+            contentStyle={{ padding: 10 }}
+            theme={{ colors: { primary: '#1976d2' } }}
+          />
+          <TouchableOpacity style={styles.forgotContainer}>
+            <Text style={styles.forgotText}>Forgot Password?</Text>
+          </TouchableOpacity>
+          <Button
+            icon="login"
+            mode="contained"
+            style={styles.loginButton}
+            onPress={handleSubmit}
+            contentStyle={{ height: 50 }}
+            labelStyle={{ fontSize: 16, fontWeight: 'bold' }}
+          >
+            Login
+          </Button>
+        </View>
 
-                />
-                
-                  <TextInput
-                    label="Password"
-                    value={password}
-                    onChangeText={password => setPassword(password)}
-                    left={<TextInput.Icon icon="lock"/>}
-                    secureTextEntry
-                    right={<TextInput.Icon icon="eye"/>}
+        <View style={styles.dividerContainer}>
+          <View style={styles.divider} />
+          <Text style={styles.dividerText}>or continue with</Text>
+          <View style={styles.divider} />
+        </View>
 
-
-                    style={{
-                      marginHorizontal: 40,
-                      // marginVertical: 110,
-                        margin: 10,
-                        width: 290,
-                        height: 50,
-                        // borderRadius: 110,
-                        
-                  }}
-                  mode='outlined'
-                  contentStyle={{
-                    padding: 10
-                  }}
-                /> */}
-
-                {/* <Button 
-                    icon='login' 
-                    mode='contained'
-                    style={{
-                      width: 180,
-                      // margin: 40,
-                      alignSelf: 'center'
-                    }}
-                    onPress={handleSubmit}
-                >
-                  
-                  Login
-                </Button> */}
-            </View>
-
-            <View style={styles.view_login_body}>
-              <View style={styles.view_title}>
-                <Image style={styles.image}
-                source={{  uri: 'https://reactnative.dev/img/tiny_logo.png' }}/>
-                <Text style={styles.title}>Sign Up to</Text>
-                <Text style={styles.title}> H.A.I</Text>
-              </View>
-              <View style={styles.view_textbox_group}>
-                <TextInput
-                  label="Username, E-mail"
-                  value={email}
-                  onChangeText={email => setEmail(email)} 
-                  left={<TextInput.Icon icon="account"/>}           
-                  style={{
-                    marginHorizontal: 40,
-                    // marginVertical: 90,
-                    margin: 10,
-                    width: 290,
-                    height: 50,
-                    borderRadius: 90,
-                   
-                  }}
-                  mode='outlined'
-                  contentStyle={{
-                      padding: 10,         
-                  }}
-
-                />
-                <TextInput
-                    label="Password"
-                    value={password}
-                    onChangeText={password => setPassword(password)}
-                    left={<TextInput.Icon icon="lock"/>}
-                    secureTextEntry
-                    right={<TextInput.Icon icon="eye"/>}
-
-
-                    style={{
-                      marginHorizontal: 40,
-                      // marginVertical: 110,
-                        margin: 10,
-                        width: 290,
-                        height: 50,
-                        // borderRadius: 110,
-                        
-                  }}
-                  mode='outlined'
-                  contentStyle={{
-                    padding: 10
-                  }}
-                />
-                <Button 
-                    icon='login' 
-                    mode='contained'
-                    style={{
-                      width: 180,
-                      // margin: 40,
-                      alignSelf: 'center'
-                    }}
-                    onPress={handleSubmit}
-                >
-                  
-                  Login
-                </Button> 
-              </View>
-            </View>
-                   
-            <View style={styles.view_login_main}>
-              <View style={styles.view_signup_icon}>
-                 <Button 
-                    icon='facebook' 
-                    mode='text'
-                    style={{
-                      width: 100,
-                      // margin: 40,
-                      // alignSelf: 'baseline'
-                    }}
-                    // onPress={handleSubmit}
-                    >Facebook</Button>
-                    <Button
-                    icon='google'
-                    mode='text'
-                    style={{
-                      width: 100,
-                      
-                    }}>
-                      Google
-                    </Button>
-
-                    <Button
-                    icon='cellphone-text'
-                    mode='text'
-                    style={{
-                      width: 100,
-                      
-                    }}>
-                      CP No.
-                    </Button>   
-              </View>
-                
-            </View>         
-
-        
-        </SafeAreaView>
-      </SafeAreaProvider>
-        
-  )
+        <View style={styles.socialContainer}>
+          <Button
+            icon="facebook"
+            mode="contained"
+            style={[styles.socialButton, { backgroundColor: '#1877f2' }]}
+            labelStyle={[styles.socialLabel, { color: '#fff' }]}
+            onPress={() => {}}
+          >
+            Facebook
+          </Button>
+          <Button
+            icon="google"
+            mode="contained"
+            style={[styles.socialButton, { backgroundColor: '#fff', borderColor: '#e0e0e0', borderWidth: 1 }]}
+            labelStyle={[styles.socialLabel, { color: '#333' }]}
+            onPress={() => {}}
+          >
+            Google
+          </Button>
+          <Button
+            icon="cellphone-text"
+            mode="contained"
+            style={[styles.socialButton, { backgroundColor: '#1976d2' }]}
+            labelStyle={[styles.socialLabel, { color: '#fff' }]}
+            onPress={() => {}}
+          >
+            CP No.
+          </Button>
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'column',
-    alignItems: 'center',
-    // gap: 1,
-    justifyContent: 'center'
+  container: {
+    flex: 1,
+    backgroundColor: '#f7f8fa',
+    justifyContent: 'flex-start',
+    paddingHorizontal: 24,
+    paddingVertical: 16,
   },
-  stepContainer: {
-    gap: 1,
+  header: {
+    alignItems: 'center',
+    marginTop: 24,
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  logo: {
+    width: 80,
+    height: 80,
+    marginBottom: 8,
+    borderRadius: 20,
+    backgroundColor: '#fff',
+    elevation: 2,
+    shadowColor: '#1976d2',
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
   },
-  const: {
-    // flex: 1,
-    alignItems: 'center',
-    // justifyContent: 'center'
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#1976d2',
+    textAlign: 'center',
+    marginTop: 4,
+    marginBottom: 2,
+    letterSpacing: 1,
   },
-  image: {
-    
-    width: 90,
-    height: 90,
-    margin: 10,
-    alignSelf: 'center'
+  headerSubtitle: {
+    fontSize: 16,
+    color: '#555',
+    textAlign: 'center',
+    marginBottom: 8,
   },
-  title: {
-    fontSize: 20,
-    fontStyle: 'italic',
-    color: '"1e1e1e',
-    fontWeight: '700',
-    marginBottom: 1,
-    textAlign: 'center'
-    
-    
+  form: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 20,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 2 },
+    marginBottom: 16,
   },
-  view_login_header: {
-    // backgroundColor: 'red',
-    flex: 1,
-
+  input: {
+    marginBottom: 16,
+    backgroundColor: '#f2f2f2',
+    borderRadius: 8,
+    fontSize: 16,
   },
-  view_login_main: {
-    // backgroundColor: 'darkorange',
-    flex: 2,
-
+  forgotContainer: {
+    alignItems: 'flex-end',
+    marginBottom: 8,
   },
-  view_login_body: {
-    // backgroundColor: 'blue',
-    flex: 5,
-    
+  forgotText: {
+    color: '#1976d2',
+    fontSize: 14,
+    fontWeight: '500',
   },
-  view_title: {
-    // backgroundColor: 'green',
-    height: '40%',
-    flex: 1,
-    flexDirection: 'column',
-    justifyContent: 'center',
-
+  loginButton: {
+    marginTop: 8,
+    borderRadius: 8,
+    backgroundColor: '#1976d2',
+    elevation: 2,
+    shadowColor: '#1976d2',
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
   },
-  view_textbox_group: {
-    // backgroundColor: 'pink',
-    height: '60%',
-  },
-  view_signup_icon: {
-    // height: '100%',
-    // flex: 1,
+  dividerContainer: {
     flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 12,
     justifyContent: 'center',
-    
-
   },
-  
+  divider: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#e0e0e0',
+    marginHorizontal: 8,
+  },
+  dividerText: {
+    fontSize: 14,
+    color: '#888',
+    fontWeight: '500',
+  },
+  socialContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 24,
+    marginTop: 8,
+  },
+  socialButton: {
+    flex: 1,
+    marginHorizontal: 4,
+    borderRadius: 8,
+    elevation: 1,
+    height: 48,
+    justifyContent: 'center',
+  },
+  socialLabel: {
+    fontSize: 15,
+    fontWeight: 'bold',
+  },
 });
