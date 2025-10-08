@@ -35,6 +35,8 @@ export default function Otp() {
       router.navigate("/main/mainpage");
     } catch (error) {
       console.log(error);
+      console.log(error); 
+      
     }
   };
 
