@@ -4,16 +4,16 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button, Card, TextInput } from 'react-native-paper';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
-export default function Otp() {
-  const [otp, setOtp] = useState(["", "", "", ""]);
+export default function PinCode() {
+  const [pin, setPin] = useState(["", "", "", ""]);
   const inputs = [useRef(null), useRef(null), useRef(null), useRef(null)];
   const router = useRouter();
 
   const handleChange = (text: string, idx: number) => {
     if (text.length > 1) text = text.slice(-1);
-    const newOtp = [...otp];
-    newOtp[idx] = text;
-    setOtp(newOtp);
+    const newPin = [...pin];
+    newPin[idx] = text;
+    setPin(newPin);
 
     if (text && idx < 3) {
       // @ts-ignore
@@ -22,7 +22,7 @@ export default function Otp() {
   };
 
   const handleKeyPress = (e: any, idx: number) => {
-    if (e.nativeEvent.key === 'Backspace' && !otp[idx] && idx > 0) {
+    if (e.nativeEvent.key === 'Backspace' && !pin[idx] && idx > 0) {
       // @ts-ignore
       inputs[idx - 1].current?.focus();
     }
@@ -30,8 +30,8 @@ export default function Otp() {
 
   const handleSubmit = async () => {
     try {
-      const onetimepin = otp.join('');
-      console.log(`otp ${onetimepin} submit button was clicked`);
+      const pinCode = pin.join('');
+      console.log(`PIN Code ${pinCode} submit button was clicked`);
       router.navigate("/main/mainpage");
     } catch (error) {
       console.log(error);
@@ -45,10 +45,10 @@ export default function Otp() {
       <SafeAreaView style={styles.container}>
         <Card style={styles.card} elevation={4}>
           <Card.Content>
-            <Text style={styles.title}>Enter OTP</Text>
-            <Text style={styles.subtitle}>We sent a code to your phone</Text>
-            <View style={styles.otpRow}>
-              {otp.map((value, idx) => (
+            <Text style={styles.title}>Enter OTP Code</Text>
+            <Text style={styles.subtitle}>Enter your 4-digit PIN to continue</Text>
+            <View style={styles.pinRow}>
+              {pin.map((value, idx) => (
                 <TextInput
                   key={idx}
                   ref={inputs[idx]}
@@ -56,7 +56,7 @@ export default function Otp() {
                   onChangeText={text => handleChange(text, idx)}
                   onKeyPress={e => handleKeyPress(e, idx)}
                   mode='outlined'
-                  style={styles.otpInput}
+                  style={styles.pinInput}
                   contentStyle={{ textAlign: 'center' }}
                   maxLength={1}
                   keyboardType="number-pad"
@@ -68,6 +68,7 @@ export default function Otp() {
                       text: '#222'
                     }
                   }}
+                  secureTextEntry
                 />
               ))}
             </View>
@@ -76,12 +77,11 @@ export default function Otp() {
               mode='contained'
               style={styles.button}
               onPress={handleSubmit}
-              disabled={otp.some(char => char === "")}
+              disabled={pin.some(char => char === "")}
               labelStyle={{ fontSize: 16 }}
             >
               Submit
             </Button>
-            <Text style={styles.resendText}>Didn't receive code? <Text style={styles.resendLink}>Resend</Text></Text>
           </Card.Content>
         </Card>
       </SafeAreaView>
@@ -115,12 +115,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 24
   },
-  otpRow: {
+  pinRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     marginBottom: 30
   },
-  otpInput: {
+  pinInput: {
     width: 55,
     marginHorizontal: 8,
     fontSize: 28,
