@@ -32,11 +32,11 @@ export default function PinCode() {
     try {
       const pinCode = pin.join('');
       console.log(`PIN Code ${pinCode} submit button was clicked`);
-      router.navigate("/main/mainpage");
+      router.navigate("/main");
     } catch (error) {
       console.log(error);
-      console.log(error); 
-      
+      console.log(error);
+
     }
   };
 
@@ -45,7 +45,7 @@ export default function PinCode() {
       <SafeAreaView style={styles.container}>
         <Card style={styles.card} elevation={4}>
           <Card.Content>
-            <Text style={styles.title}>Enter OTP Code</Text>
+            <Text style={styles.title}>Enter PIN Code</Text>
             <Text style={styles.subtitle}>Enter your 4-digit PIN to continue</Text>
             <View style={styles.pinRow}>
               {pin.map((value, idx) => (

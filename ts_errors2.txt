@@ -1,0 +1,3 @@
+app/main/billing.tsx(75,19): error TS17002: Expected corresponding JSX closing tag for 'Animated.View'.
+app/main/billing.tsx(100,19): error TS17002: Expected corresponding JSX closing tag for 'Animated.View'.
+app/main/billing.tsx(114,19): error TS17002: Expected corresponding JSX closing tag for 'Animated.View'.
