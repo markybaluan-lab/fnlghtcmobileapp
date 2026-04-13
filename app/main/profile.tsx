@@ -1,233 +1,106 @@
 import { LinearGradient } from "expo-linear-gradient";
-import React from "react";
-import { Dimensions, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
-import { Avatar, Button, Divider, Text, useTheme } from "react-native-paper";
-import Animated, { FadeInDown } from "react-native-reanimated";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
-import { AnimatedView } from "./_components";
+import { useRouter } from "expo-router";
+import React, { useContext } from "react";
+import { ScrollView, StyleSheet, TouchableOpacity, View, Image } from "react-native";
+import { Avatar, Button, Card, Divider, List, Text, useTheme } from "react-native-paper";
+import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
+import { AppSettingsContext } from "./_context";
+import { COLORS } from "./_components";
 
-const { width } = Dimensions.get("window");
-
-export const ProfileScreen = () => {
+export default function ProfileScreen() {
     const theme = useTheme();
+    const router = useRouter();
+    const { userName, userRole, setUserId, setUserRole, setUserName } = useContext(AppSettingsContext);
 
-    const renderCardAction = (icon: string, label: string, color: string, onPress = () => { }) => (
-        <TouchableOpacity style={styles.actionRow} onPress={onPress}>
-            <View style={[styles.actionIconContainer, { backgroundColor: color }]}>
-                <Icon name={icon} size={22} color="#FFF" />
-            </View>
-            <Text style={styles.actionLabel}>{label}</Text>
-            <Icon name="chevron-right" size={24} color="#CBD5E1" />
-        </TouchableOpacity>
-    );
+    const handleLogout = () => {
+        setUserId("");
+        setUserRole("" as any);
+        setUserName("");
+        router.replace('/auth/login');
+    };
 
     return (
-        <ScrollView
-            style={{ flex: 1, backgroundColor: "#F8FAFC" }} // Light gray background
-            contentContainerStyle={{ paddingBottom: 100 }}
-            showsVerticalScrollIndicator={false}
-        >
-            {/* --- Animated Header --- */}
-            <Animated.View entering={FadeInDown.duration(600)} style={styles.headerContainer}>
-                <LinearGradient
-                    colors={["#0F172A", "#1E293B"]}
-                    style={styles.headerBackground}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 0, y: 1 }}
+        <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+            <LinearGradient colors={["#0D9488", "#0F172A"]} style={styles.header}>
+                <View style={styles.headerContent}>
+                    <Avatar.Text 
+                      size={80} 
+                      label={userName ? userName.substring(0, 2).toUpperCase() : "U"} 
+                      style={{ backgroundColor: COLORS.primary }}
+                      color="#fff"
+                    />
+                    <Text style={styles.userName}>{userName || "User Profile"}</Text>
+                    <Text style={styles.userRole}>{userRole || "Patient"}</Text>
+                    <TouchableOpacity style={styles.editBtn}>
+                        <Text style={styles.editBtnText}>EDIT PROFILE</Text>
+                    </TouchableOpacity>
+                </View>
+            </LinearGradient>
+
+            <View style={styles.main}>
+                <Text style={styles.sectionTitle}>ACCOUNT SETTINGS</Text>
+                <Card style={styles.listCard}>
+                    <List.Item
+                        title="Personal Information"
+                        left={props => <List.Icon {...props} icon="account-details-outline" color={COLORS.primary} />}
+                        right={props => <List.Icon {...props} icon="chevron-right" />}
+                    />
+                    <Divider style={styles.divider} />
+                    <List.Item
+                        title="Medical Records Security"
+                        left={props => <List.Icon {...props} icon="shield-lock-outline" color={COLORS.primary} />}
+                        right={props => <List.Icon {...props} icon="chevron-right" />}
+                    />
+                    <Divider style={styles.divider} />
+                    <List.Item
+                        title="Notification Settings"
+                        left={props => <List.Icon {...props} icon="bell-outline" color={COLORS.primary} />}
+                        right={props => <List.Icon {...props} icon="chevron-right" />}
+                    />
+                </Card>
+
+                <Text style={[styles.sectionTitle, { marginTop: 24 }]}>HOSPITAL SYSTEM</Text>
+                <Card style={styles.listCard}>
+                    <List.Item
+                        title="Help & Support"
+                        left={props => <List.Icon {...props} icon="help-circle-outline" color={COLORS.primary} />}
+                    />
+                    <Divider style={styles.divider} />
+                    <List.Item
+                        title="Terms of Service"
+                        left={props => <List.Icon {...props} icon="file-document-outline" color={COLORS.primary} />}
+                    />
+                </Card>
+
+                <Button 
+                   mode="contained" 
+                   onPress={handleLogout} 
+                   style={styles.logoutBtn}
+                   buttonColor={COLORS.error}
+                   contentStyle={{ height: 50 }}
                 >
-                    <View style={styles.headerContent}>
-                        <Avatar.Image
-                            size={100}
-                            source={{ uri: "https://i.pravatar.cc/150?img=11" }}
-                            style={{ backgroundColor: theme.colors.surfaceVariant, elevation: 4 }}
-                        />
-                        <Text variant="headlineMedium" style={{ color: "#FFF", fontWeight: 'bold', marginTop: 12 }}>
-                            Mark Johnson
-                        </Text>
-                        <Text variant="bodyLarge" style={{ color: "#94A3B8" }}>
-                            ID: PT-2024-8901
-                        </Text>
-                        <View style={[styles.badge, { backgroundColor: "#10B98120" }]}>
-                            <Text style={{ color: "#10B981", fontSize: 12, fontWeight: 'bold' }}>VERIFIED PATIENT</Text>
-                        </View>
-                    </View>
-                </LinearGradient>
-            </Animated.View>
-
-            {/* --- Info Card --- */}
-            <AnimatedView delay={200} style={styles.sectionContainer}>
-                <Text variant="titleMedium" style={styles.sectionTitle}>
-                    Personal Information
-                </Text>
-                <View style={styles.card}>
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Date of Birth</Text>
-                        <Text style={styles.infoValue}>Oct 12, 1985 (39 yrs)</Text>
-                    </View>
-                    <Divider style={styles.divider} />
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Blood Type</Text>
-                        <Text style={styles.infoValue}>O Positive (O+)</Text>
-                    </View>
-                    <Divider style={styles.divider} />
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Phone</Text>
-                        <Text style={styles.infoValue}>+63 917 123 4567</Text>
-                    </View>
-                    <Divider style={styles.divider} />
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Email</Text>
-                        <Text style={styles.infoValue}>mark.j@email.com</Text>
-                    </View>
-                    <Divider style={styles.divider} />
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Address</Text>
-                        <Text style={styles.infoValue}>Quezon City, Metro Manila</Text>
-                    </View>
-                </View>
-            </AnimatedView>
-
-            {/* --- Medical Contacts --- */}
-            <AnimatedView delay={300} style={styles.sectionContainer}>
-                <Text variant="titleMedium" style={styles.sectionTitle}>
-                    Emergency Contact
-                </Text>
-                <View style={styles.card}>
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Name</Text>
-                        <Text style={styles.infoValue}>Sarah Johnson</Text>
-                    </View>
-                    <Divider style={styles.divider} />
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Relation</Text>
-                        <Text style={styles.infoValue}>Spouse</Text>
-                    </View>
-                    <Divider style={styles.divider} />
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Phone</Text>
-                        <Text style={styles.infoValue}>+63 918 765 4321</Text>
-                    </View>
-                </View>
-            </AnimatedView>
-
-            {/* --- Account Settings --- */}
-            <AnimatedView delay={400} style={styles.sectionContainer}>
-                <Text variant="titleMedium" style={styles.sectionTitle}>
-                    Settings
-                </Text>
-                <View style={styles.card}>
-                    {renderCardAction("shield-account", "Account Security", "#2563EB")}
-                    <Divider style={styles.divider} />
-                    {renderCardAction("bell-ring", "Notifications", "#F59E0B")}
-                    <Divider style={styles.divider} />
-                    {renderCardAction("translate", "Language Options", "#10B981")}
-                    <Divider style={styles.divider} />
-                    {renderCardAction("help-circle", "Help & Support", "#64748B")}
-                </View>
-            </AnimatedView>
-
-            {/* --- Logout Button --- */}
-            <AnimatedView delay={500} style={{ marginHorizontal: 16, marginTop: 24 }}>
-                <Button
-                    mode="contained"
-                    buttonColor="#F43F5E"
-                    icon="logout"
-                    style={styles.logoutButton}
-                    contentStyle={{ paddingVertical: 6 }}
-                >
-                    Log Out
+                    LOGOUT FROM SYSTEM
                 </Button>
-            </AnimatedView>
+                
+                <Text style={styles.footer}>FNLGHTC HIS v2.1.0 • Stable Build</Text>
+            </View>
         </ScrollView>
     );
-};
+}
 
 const styles = StyleSheet.create({
-    headerContainer: {
-        borderBottomLeftRadius: 32,
-        borderBottomRightRadius: 32,
-        overflow: 'hidden',
-        elevation: 8,
-        shadowColor: "#0F172A",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
-        shadowRadius: 12,
-        marginBottom: 16,
-    },
-    headerBackground: {
-        paddingTop: 60,
-        paddingBottom: 32,
-        alignItems: 'center',
-    },
-    headerContent: {
-        alignItems: 'center',
-    },
-    badge: {
-        marginTop: 12,
-        paddingHorizontal: 12,
-        paddingVertical: 4,
-        borderRadius: 12,
-    },
-    sectionContainer: {
-        marginHorizontal: 16,
-        marginTop: 16,
-    },
-    sectionTitle: {
-        fontWeight: 'bold',
-        color: "#0F172A",
-        marginBottom: 12,
-    },
-    card: {
-        backgroundColor: "#FFFFFF",
-        borderRadius: 16,
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        elevation: 2,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 8,
-    },
-    infoRow: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        paddingVertical: 12,
-    },
-    infoLabel: {
-        color: "#64748B",
-        fontSize: 14,
-        flex: 1,
-    },
-    infoValue: {
-        color: "#0F172A",
-        fontSize: 14,
-        fontWeight: "600",
-        flex: 2,
-        textAlign: "right",
-    },
-    divider: {
-        backgroundColor: "#F1F5F9",
-    },
-    actionRow: {
-        flexDirection: "row",
-        alignItems: "center",
-        paddingVertical: 12,
-    },
-    actionIconContainer: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        justifyContent: "center",
-        alignItems: "center",
-        marginRight: 12,
-    },
-    actionLabel: {
-        flex: 1,
-        color: "#0F172A",
-        fontSize: 15,
-        fontWeight: "500",
-    },
-    logoutButton: {
-        borderRadius: 12,
-    }
+    container: { flexGrow: 1, backgroundColor: COLORS.background },
+    header: { height: 280, justifyContent: 'center', alignItems: 'center', borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+    headerContent: { alignItems: 'center' },
+    userName: { color: '#fff', fontSize: 22, fontWeight: 'bold', marginTop: 16 },
+    userRole: { color: 'rgba(255,255,255,0.6)', fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', marginTop: 4 },
+    editBtn: { marginTop: 20, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+    editBtnText: { color: '#fff', fontSize: 10, fontWeight: 'bold', letterSpacing: 1 },
+    
+    main: { padding: 20 },
+    sectionTitle: { fontSize: 11, fontWeight: 'bold', color: COLORS.primary, letterSpacing: 2, marginBottom: 16 },
+    listCard: { borderRadius: 20, backgroundColor: '#fff', elevation: 2, overflow: 'hidden' },
+    divider: { backgroundColor: '#f1f5f9' },
+    logoutBtn: { marginTop: 32, borderRadius: 16 },
+    footer: { textAlign: 'center', color: COLORS.slate, fontSize: 10, marginTop: 40, letterSpacing: 1 },
 });

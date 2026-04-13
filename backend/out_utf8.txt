@@ -1,0 +1,66 @@
+﻿≡ƒôí Initializing Prisma Client...
+≡ƒöù Database URL: postgresql:****@localhost:5432/hospital_db?schema=public
+node.exe : D:\Projects\HOSPITAL-APP\backend\n
+ode_modules\@prisma\client\src\runtime\getPri
+smaClient.ts:260
+At C:\Program Files\nodejs\npx.ps1:29 char:3
++   & $NODE_EXE $NPX_CLI_JS $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified:  
+   (D:\Projects\HOS...maClient.ts:260:Strin  
+  g) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandE 
+   rror
+ 
+        throw new 
+PrismaClientInitializationError(
+              ^
+
+
+PrismaClientInitializationError: 
+`PrismaClient` needs to be constructed with 
+a non-empty, valid `PrismaClientOptions`:
+
+```
+new PrismaClient({
+  ...
+})
+```
+
+or
+
+```
+constructor() {
+  super({ ... });
+}
+```
+          
+    at new t (D:\Projects\HOSPITAL-APP\backen
+d\node_modules\@prisma\client\src\runtime\get
+PrismaClient.ts:260:15)
+    at <anonymous> (D:\Projects\HOSPITAL-APP\
+backend\src\config\db.ts:17:33)
+    at Object.<anonymous> (D:\Projects\HOSPIT
+AL-APP\backend\src\config\db.ts:21:16)
+    at Module._compile 
+(node:internal/modules/cjs/loader:1730:14)
+    at Object.transformer (D:\Projects\HOSPIT
+AL-APP\backend\node_modules\tsx\dist\register
+-D46fvsV_.cjs:3:1104)
+    at Module.load 
+(node:internal/modules/cjs/loader:1465:32)
+    at Function._load 
+(node:internal/modules/cjs/loader:1282:12)
+    at TracingChannel.traceSync 
+(node:diagnostics_channel:322:14)
+    at wrapModuleLoad 
+(node:internal/modules/cjs/loader:235:24)
+    at Module.require 
+(node:internal/modules/cjs/loader:1487:12) {
+  clientVersion: '7.4.2',
+  errorCode: undefined,
+  retryable: undefined
+}
+
+Node.js v22.17.1
+

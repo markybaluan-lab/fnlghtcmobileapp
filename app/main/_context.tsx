@@ -16,6 +16,10 @@ export const AppSettingsContext = createContext({
     setNotificationSetting: (_key: string, _value: boolean) => { },
     userRole: "Doctor" as UserRole,
     setUserRole: (_role: UserRole) => { },
+    userName: "User",
+    setUserName: (_name: string) => { },
+    userId: "" as string,
+    setUserId: (_id: string) => { },
 });
 
 // --- Data Simulation ---
@@ -156,3 +160,5 @@ export const initialData = {
         }
     }
 };
+
+export default function Dummy() { return null; }

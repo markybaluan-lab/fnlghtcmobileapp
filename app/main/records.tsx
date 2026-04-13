@@ -1,170 +1,97 @@
-
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { Card, Chip, IconButton, Searchbar, Text, useTheme } from "react-native-paper";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
-import { AnimatedView } from "./_components";
+import { ScrollView, StyleSheet, TouchableOpacity, View, FlatList } from "react-native";
+import { Card, IconButton, Text, useTheme, Avatar } from "react-native-paper";
+import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
+import { COLORS } from "./_components";
 
-const records = [
-    { id: 1, type: "Consultation", title: "General Checkup", date: "Oct 14, 2024", doctor: "Dr. Jen Rose", notes: "Patient reported mild headache and fatigue. BP normal." },
-    { id: 2, type: "Prescription", title: "Amoxicillin 500mg", date: "Oct 14, 2024", doctor: "Dr. Jen Rose", notes: "Take 3 times a day for 7 days." },
-    { id: 3, type: "Lab Result", title: "Complete Blood Count", date: "Sep 20, 2024", doctor: "pathology Lab", notes: "All values within normal range." },
-    { id: 4, type: "Procedure", title: "X-Ray Chest PA View", date: "Aug 05, 2024", doctor: "Dr. Thomas Sauce", notes: "No abnormalities detected." },
+const medicalRecords = [
+    { id: 1, type: "CONSULTATION", date: "Oct 24, 2025", doctor: "Dr. Maria Santos", hospital: "Far North Luzon General Hospital", diagnosis: "Acute Nasopharyngitis", status: "Completed" },
+    { id: 2, type: "LABORATORY", date: "Oct 20, 2025", doctor: "Dr. Jose Rizal", hospital: "Far North Luzon General Hospital", test: "Complete Blood Count", status: "Ready" },
+    { id: 3, type: "PRESCRIPTION", date: "Oct 15, 2025", doctor: "Dr. Maria Santos", hospital: "Far North Luzon General Hospital", medicine: "Amoxicillin 500mg", status: "Active" },
 ];
-
-const filters = ["All", "Consultation", "Prescription", "Lab Result", "Procedure"];
 
 export default function RecordsScreen() {
     const theme = useTheme();
     const router = useRouter();
-    const [selectedFilter, setSelectedFilter] = useState("All");
-    const [searchQuery, setSearchQuery] = useState("");
 
-    const filteredRecords = records.filter(record =>
-        (selectedFilter === "All" || record.type === selectedFilter) &&
-        (record.title.toLowerCase().includes(searchQuery.toLowerCase()) || record.doctor.toLowerCase().includes(searchQuery.toLowerCase()))
+    const getIcon = (type: string) => {
+       switch(type) {
+           case "CONSULTATION": return "doctor";
+           case "LABORATORY": return "flask-outline";
+           case "PRESCRIPTION": return "pill";
+           default: return "file-document-outline";
+       }
+    };
+
+    const renderRecord = ({ item }: { item: any }) => (
+        <Card style={styles.recordCard}>
+            <Card.Content style={styles.recordContent}>
+                <View style={styles.recordHeader}>
+                    <View style={[styles.typeBadge, { backgroundColor: COLORS.primary + '15' }]}>
+                        <Icon name={getIcon(item.type) as any} size={16} color={COLORS.primary} />
+                        <Text style={styles.typeText}>{item.type}</Text>
+                    </View>
+                    <Text style={styles.dateText}>{item.date}</Text>
+                </View>
+                
+                <Text style={styles.recordTitle}>{item.diagnosis || item.test || item.medicine}</Text>
+                
+                <View style={styles.recordFooter}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                         <Avatar.Text size={24} label={item.doctor.substring(4, 5)} style={{ backgroundColor: COLORS.slate + '20' }} color={COLORS.slate} />
+                         <Text style={styles.doctorName}>{item.doctor}</Text>
+                    </View>
+                    <IconButton icon="chevron-right" size={20} iconColor={COLORS.slate} onPress={() => {}} />
+                </View>
+            </Card.Content>
+        </Card>
     );
 
-    const getIconForType = (type: string) => {
-        switch (type) {
-            case "Consultation": return "doctor";
-            case "Prescription": return "pill";
-            case "Lab Result": return "flask";
-            case "Procedure": return "radiology-box";
-            default: return "file-document";
-        }
-    };
-
-    const getColorForType = (type: string) => {
-        switch (type) {
-            case "Consultation": return "#3b82f6";
-            case "Prescription": return "#ef4444";
-            case "Lab Result": return "#10b981";
-            case "Procedure": return "#f59e0b";
-            default: return "#64748b";
-        }
-    };
-
     return (
-        <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-            <LinearGradient
-                colors={[theme.colors.secondary, theme.colors.secondaryContainer]}
-                style={styles.header}
-            >
+        <View style={styles.container}>
+            <LinearGradient colors={["#0D9488", "#0F172A"]} style={styles.header}>
                 <View style={styles.headerContent}>
                     <IconButton icon="arrow-left" iconColor="#fff" onPress={() => router.back()} />
-                    <Text variant="headlineMedium" style={{ color: "#fff", fontWeight: "bold" }}>Medical Records</Text>
-                    <IconButton icon="download" iconColor="#fff" />
+                    <Text style={styles.headerTitle}>Medical Records</Text>
+                    <IconButton icon="filter-variant" iconColor="#fff" />
+                </View>
+                <View style={[styles.summaryCard, { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
+                    <Text style={{ color: '#fff', fontSize: 13, opacity: 0.8 }}>TOTAL RECORDS FOUND</Text>
+                    <Text style={{ color: '#fff', fontSize: 24, fontWeight: 'bold' }}>14 Active Files</Text>
                 </View>
             </LinearGradient>
 
-            <View style={styles.filterContainer}>
-                <Searchbar
-                    placeholder="Search records..."
-                    onChangeText={setSearchQuery}
-                    value={searchQuery}
-                    style={styles.searchBar}
-                    inputStyle={{ minHeight: 0 }}
+            <View style={styles.main}>
+                <Text style={styles.sectionTitle}>TIMELINE VIEW</Text>
+                <FlatList
+                    data={medicalRecords}
+                    renderItem={renderRecord}
+                    keyExtractor={item => item.id.toString()}
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={{ paddingBottom: 100 }}
                 />
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipContainer}>
-                    {filters.map((filter) => (
-                        <Chip
-                            key={filter}
-                            selected={selectedFilter === filter}
-                            onPress={() => setSelectedFilter(filter)}
-                            style={styles.chip}
-                            showSelectedOverlay
-                        >
-                            {filter}
-                        </Chip>
-                    ))}
-                </ScrollView>
             </View>
-
-            <ScrollView contentContainerStyle={styles.content}>
-                {filteredRecords.map((record, index) => (
-                    <AnimatedView key={record.id} delay={index * 100}>
-                        <Card style={styles.recordCard}>
-                            <Card.Content style={styles.cardContent}>
-                                <View style={[styles.iconContainer, { backgroundColor: getColorForType(record.type) + '20' }]}>
-                                    <Icon name={getIconForType(record.type)} size={24} color={getColorForType(record.type)} />
-                                </View>
-                                <View style={{ flex: 1, marginLeft: 16 }}>
-                                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                        <Text variant="titleMedium" style={{ fontWeight: 'bold', color: theme.colors.onSurface }}>{record.title}</Text>
-                                        <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>{record.date}</Text>
-                                    </View>
-                                    <Text variant="bodySmall" style={{ color: theme.colors.primary, marginBottom: 4 }}>{record.doctor}</Text>
-                                    <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={2}>{record.notes}</Text>
-                                </View>
-                                <IconButton icon="chevron-right" size={20} />
-                            </Card.Content>
-                        </Card>
-                    </AnimatedView>
-                ))}
-                {filteredRecords.length === 0 && (
-                    <View style={{ alignItems: 'center', marginTop: 40 }}>
-                        <Icon name="file-hidden" size={48} color={theme.colors.onSurfaceVariant} />
-                        <Text style={{ marginTop: 16, color: theme.colors.onSurfaceVariant }}>No records found</Text>
-                    </View>
-                )}
-            </ScrollView>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
-        paddingTop: 50,
-        paddingBottom: 20,
-        borderBottomLeftRadius: 24,
-        borderBottomRightRadius: 24,
-    },
-    headerContent: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: 8,
-    },
-    filterContainer: {
-        padding: 16,
-        paddingBottom: 8,
-    },
-    searchBar: {
-        marginBottom: 12,
-        backgroundColor: '#fff',
-        elevation: 2,
-        borderRadius: 12,
-        height: 46,
-    },
-    chipContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingBottom: 8,
-    },
-    chip: {
-        marginRight: 8,
-    },
-    content: {
-        padding: 16,
-        paddingTop: 0,
-    },
-    recordCard: {
-        marginBottom: 12,
-        backgroundColor: '#fff',
-        borderRadius: 16,
-    },
-    cardContent: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    iconContainer: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+    container: { flex: 1, backgroundColor: COLORS.background },
+    header: { height: 220, paddingHorizontal: 16, paddingTop: 40, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+    headerContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
+    headerTitle: { color: '#fff', fontSize: 24, fontWeight: 'bold' },
+    summaryCard: { padding: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+    main: { flex: 1, padding: 20 },
+    sectionTitle: { fontSize: 11, fontWeight: 'bold', color: COLORS.primary, letterSpacing: 2, marginBottom: 16 },
+    recordCard: { marginBottom: 12, borderRadius: 20, backgroundColor: '#fff', elevation: 2 },
+    recordContent: { paddingBottom: 8 },
+    recordHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+    typeBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
+    typeText: { fontSize: 10, fontWeight: 'bold', color: COLORS.primary, marginLeft: 6, letterSpacing: 0.5 },
+    dateText: { fontSize: 12, color: COLORS.slate },
+    recordTitle: { fontSize: 16, fontWeight: 'bold', color: COLORS.secondary, marginBottom: 16 },
+    recordFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, borderTopWidth: 0.5, borderTopColor: '#f1f5f9', paddingTop: 8 },
+    doctorName: { fontSize: 13, color: COLORS.slate, marginLeft: 8 },
 });
