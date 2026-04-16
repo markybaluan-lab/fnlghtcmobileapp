@@ -9,7 +9,7 @@ import { DarkPremiumTheme, PremiumTheme } from "./_theme";
 
 export default function MainLayout() {
     const [isDarkTheme, setIsDarkTheme] = useState(false);
-    const [userRole, setUserRole] = useState<UserRole>("Doctor");
+    const [userRole, setUserRole] = useState<UserRole>("Patient");
     const [userName, setUserName] = useState("User");
     const [userId, setUserId] = useState("");
     const [notificationSettings, setNotificationSettings] = useState({
@@ -89,6 +89,8 @@ export default function MainLayout() {
                     <Stack.Screen name="labs" />
                     <Stack.Screen name="referrals" />
                     <Stack.Screen name="pharmacy" />
+                    <Stack.Screen name="admissions" />
+                    <Stack.Screen name="billing" />
                 </Stack>
             </PaperProvider>
         </AppSettingsContext.Provider>

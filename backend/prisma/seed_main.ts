@@ -1,9 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 
-const prisma = new PrismaClient({
-    datasourceUrl: process.env.DATABASE_URL
-});
+const prisma = new PrismaClient();
 
 async function main() {
     console.log('🌱 Starting comprehensive database seed...');
@@ -12,6 +10,10 @@ async function main() {
     console.log('Purging existing data...');
     await prisma.prescription.deleteMany();
     await prisma.consultation.deleteMany();
+    await prisma.appointment.deleteMany();
+    await prisma.admission.deleteMany();
+    await prisma.vitals.deleteMany();
+    await prisma.diagnosis.deleteMany();
     await prisma.patient.deleteMany();
     await prisma.doctorProfile.deleteMany();
     await prisma.user.deleteMany();
@@ -29,8 +31,24 @@ async function main() {
         });
     }
 
+    const adminRole = await prisma.role.findUnique({ where: { name: 'ADMIN' } });
     const doctorRole = await prisma.role.findUnique({ where: { name: 'DOCTOR' } });
     const patientRole = await prisma.role.findUnique({ where: { name: 'PATIENT' } });
+
+    // 1.5. Create Test Admin
+    console.log('Creating Test Admin...');
+    const hashedAdminPassword = await bcrypt.hash('admin123', 10);
+    const admin = await prisma.user.upsert({
+        where: { email: 'admin@hospital.com' },
+        update: {},
+        create: {
+            fullName: 'System Administrator',
+            email: 'admin@hospital.com',
+            passwordHash: hashedAdminPassword,
+            roleId: adminRole!.id,
+            mobileNumber: '09170000000',
+        }
+    });
 
     // 2. Create Test Doctor
     console.log('Creating Test Doctor...');
@@ -155,8 +173,9 @@ async function main() {
     }
 
     console.log('✅ Comprehensive seed completed successfully!');
-    console.log(`- Doctor: ${doctor.email} (ID: ${doctor.id})`);
-    console.log(`- Patient: ${patient.firstName} ${patient.lastName} (ID: ${patient.id})`);
+    console.log(`- Admin: ${admin.email} (Password: admin123)`);
+    console.log(`- Doctor: ${doctor.email} (Password: password123)`);
+    console.log(`- Patient: ${patientUser.email} (Password: password123)`);
 }
 
 main()

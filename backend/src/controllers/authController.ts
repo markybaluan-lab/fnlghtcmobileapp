@@ -131,7 +131,15 @@ export const login = async (req: Request, res: Response) => {
             include: { role: true },
         });
 
-        if (user && (await bcrypt.compare(password, user.passwordHash))) {
+        if (!user) {
+            console.log(`[AUTH] Login failed: User not found with email: ${email}`);
+            return res.status(401).json({ success: false, message: 'Invalid email or password' });
+        }
+
+        const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
+        
+        if (user && isPasswordValid) {
+            console.log(`[AUTH] Login successful for user: ${email} (${user.role.name})`);
             res.json({
                 success: true,
                 message: 'Login successful',
@@ -144,9 +152,11 @@ export const login = async (req: Request, res: Response) => {
                 },
             });
         } else {
+            console.log(`[AUTH] Login failed: Invalid password for user: ${email}`);
             res.status(401).json({ success: false, message: 'Invalid email or password' });
         }
     } catch (error) {
+        console.error('Login error detail:', error);
         res.status(500).json({ success: false, message: 'Server Error during login', error });
     }
 };

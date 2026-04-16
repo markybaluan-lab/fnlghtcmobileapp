@@ -3,11 +3,17 @@ import { Platform } from 'react-native';
 // Use the correct address for the backend depending on the platform
 // 10.0.2.2 is the special address for the Android emulator's host machine
 const getBaseUrl = () => {
+    // Current Machine IP: 100.100.100.221
+    const localIP = '100.100.100.221';
+    
+    // 10.0.2.2 is for Android Emulator only. 
+    // If using a physical device via Wi-Fi/Mirroring, use the machine IP.
     if (Platform.OS === 'android') {
-        return 'http://10.0.2.2:5000/api/v1';
+        // Switching to local IP for physical device compatibility (SAMSUNG A54 5G)
+        return `http://${localIP}:5000/api/v1`;
     }
     // Default for iOS/Web or physical devices
-    return 'http://100.100.100.221:5000/api/v1';
+    return `http://${localIP}:5000/api/v1`;
 };
 
 export const API_BASE_URL = getBaseUrl();

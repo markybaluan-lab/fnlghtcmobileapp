@@ -4,7 +4,7 @@ import { protect } from '../middlewares/authMiddleware';
 
 const router = Router();
 
-router.post('/register', register);
+router.post('/signup', register);
 router.post('/login', login);
 router.get('/profile', protect, getProfile);
 

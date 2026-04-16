@@ -4,6 +4,13 @@ import { createContext } from "react";
 // --- Types ---
 export type UserRole = "Doctor" | "Nurse" | "Patient" | "Admin";
 
+// --- Dynamic Date Helpers ---
+export const getDynamicDate = (daysAgo = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    return d.toISOString().split('T')[0];
+};
+
 // --- Context ---
 export const AppSettingsContext = createContext({
     isDarkTheme: false,
@@ -14,7 +21,7 @@ export const AppSettingsContext = createContext({
         systemUpdates: false,
     },
     setNotificationSetting: (_key: string, _value: boolean) => { },
-    userRole: "Doctor" as UserRole,
+    userRole: "Patient" as UserRole,
     setUserRole: (_role: UserRole) => { },
     userName: "User",
     setUserName: (_name: string) => { },
@@ -32,7 +39,7 @@ export const initialData = {
             status: "Admitted",
             dept: "Cardiology",
             room: "302A",
-            lastVisit: "2024-10-14",
+            lastVisit: getDynamicDate(0), // Today
             condition: "Stable angina, post-procedure monitoring.",
         },
         {
@@ -42,7 +49,7 @@ export const initialData = {
             status: "Critical",
             dept: "ICU",
             room: "ICU-4",
-            lastVisit: "2024-10-15",
+            lastVisit: getDynamicDate(0), // Today
             condition: "Post-operative infection, requires immediate attention.",
         },
         {
@@ -52,7 +59,7 @@ export const initialData = {
             status: "Discharged",
             dept: "Maternity",
             room: "501B",
-            lastVisit: "2024-10-12",
+            lastVisit: getDynamicDate(1), // Yesterday
             condition: "Newborn check-up and mother care instructions.",
         },
         {
@@ -62,7 +69,7 @@ export const initialData = {
             status: "Admitted",
             dept: "Oncology",
             room: "410C",
-            lastVisit: "2024-10-13",
+            lastVisit: getDynamicDate(1), // Yesterday
             condition: "Chemotherapy cycle 3, stable.",
         },
     ],
@@ -143,9 +150,9 @@ export const initialData = {
         },
         admin: {
             chartData: [
-                { name: "Occupied", population: 169, color: "#0f172a", legendFontColor: "#7F7F7F", legendFontSize: 12 },
-                { name: "Available", population: 31, color: "#94a3b8", legendFontColor: "#7F7F7F", legendFontSize: 12 },
-                { name: "Maintenance", population: 10, color: "#ef4444", legendFontColor: "#7F7F7F", legendFontSize: 12 },
+                { name: "Occupied", population: 169, color: "#0f172a", legendFontColor: "#7F7F7F", legendFontSize: 11 },
+                { name: "Available", population: 31, color: "#94a3b8", legendFontColor: "#7F7F7F", legendFontSize: 11 },
+                { name: "Maintenance", population: 10, color: "#ef4444", legendFontColor: "#7F7F7F", legendFontSize: 11 },
             ],
             quickActions: [
                 { icon: "account-plus", label: "Add Staff" },

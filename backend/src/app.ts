@@ -20,7 +20,23 @@ const app = express();
 // ==========================================
 app.use(helmet()); // Security headers
 app.use(cors()); // Enable CORS for mobile app
-app.use(express.json()); // Parse JSON bodies
+
+// Log raw body for debugging JSON parse errors
+app.use(express.text({ type: 'application/json' }));
+app.use((req, res, next) => {
+    if (req.method === 'POST') {
+        console.log(`📥 Incoming ${req.method} to ${req.url}`);
+        console.log(`📦 Raw Body: [${req.body}]`);
+        // Re-parse it for the rest of the app
+        try {
+            req.body = JSON.parse(req.body);
+        } catch (err: any) {
+            console.error('❌ Failed to parse JSON in middleware:', err.message);
+        }
+    }
+    next();
+});
+
 app.use(morgan('dev')); // Logger
 
 // ==========================================

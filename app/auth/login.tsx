@@ -1,22 +1,19 @@
-import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
-import React, { useContext, useState } from "react";
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, TouchableOpacity, Alert } from "react-native";
-import { Button, Text, TextInput, useTheme, ActivityIndicator } from "react-native-paper";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { AppSettingsContext } from "../main/_context";
+import { Ionicons } from '@expo/vector-icons';
 import axios from "axios";
+import { BlurView } from 'expo-blur';
+import * as LocalAuthentication from 'expo-local-authentication';
+import { useRouter } from "expo-router";
+import { StatusBar } from 'expo-status-bar';
+import React, { useContext, useEffect, useState } from "react";
+import { Alert, Dimensions, Image, KeyboardAvoidingView, Platform, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Button, Text, TextInput, useTheme } from "react-native-paper";
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { AUTH_ENDPOINTS } from "../main/_config";
+import { AppSettingsContext } from "../main/_context";
+import { MainBackground, COLORS } from "../main/_components"; 
 
-const COLORS = {
-  primary: "#0D9488", // Teal
-  secondary: "#0F172A", // Navy Blue
-  accent: "#2DD4BF", // Light Teal
-  background: "#F8FAFC",
-  white: "#FFFFFF",
-  slate: "#64748B",
-  error: "#EF4444",
-};
+const { width, height } = Dimensions.get('window');
+const GLASS_BORDER = 'rgba(255, 255, 255, 0.2)';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -27,6 +24,14 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isBiometricSupported, setIsBiometricSupported] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const compatible = await LocalAuthentication.hasHardwareAsync();
+      setIsBiometricSupported(compatible);
+    })();
+  }, []);
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -37,13 +42,15 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       const response = await axios.post(AUTH_ENDPOINTS.login, { email, password });
-      
+
       if (response.data.success) {
-        const { id, role, fullName } = response.data.user;
+        const userData = response.data.data;
+        const { id, role, fullName } = userData;
+        
         setUserId(id.toString());
         setUserRole(role);
         setUserName(fullName);
-        
+
         if (role === 'ADMIN') {
           router.replace('/auth/administrator/admindashboard');
         } else {
@@ -54,30 +61,65 @@ export default function LoginScreen() {
       }
     } catch (error: any) {
       console.error("Login Error:", error);
-      Alert.alert("Network Error", "Could not connect to server. Please try again.");
+      let errorMessage = "Could not connect to server. Please check your internet connection.";
+      if (error.response) {
+        errorMessage = error.response.data.message || "Invalid credentials. Please try again.";
+      } else if (error.request) {
+        errorMessage = "No response from server. Please try again later.";
+      }
+      Alert.alert("Login Error", errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <View style={styles.container}>
-      <LinearGradient colors={["#0D9488", COLORS.secondary, "#000"]} style={StyleSheet.absoluteFill} />
-      <SafeAreaView style={{ flex: 1 }}>
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
-          <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-            
-            <View style={styles.header}>
-               <View style={styles.logoCircle}>
-                  <Image source={require('../../assets/images/hospital_logo.png')} style={styles.logo} resizeMode="contain" />
-               </View>
-               <Text variant="headlineMedium" style={styles.title}>Far North Luzon</Text>
-               <Text variant="titleMedium" style={styles.subtitle}>Hospital Information System</Text>
-            </View>
+  const handleBiometricAuth = async () => {
+    try {
+      const savedBiometrics = await LocalAuthentication.isEnrolledAsync();
+      if (!savedBiometrics) {
+        return Alert.alert('Biometric record not found', 'Please verify your identity with your password', [{ text: 'OK' }]);
+      }
 
-            <View style={styles.formCard}>
-                <Text style={styles.formTitle}>ACCOUNT LOGIN</Text>
-                
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: 'Hospital System Secure Login',
+        fallbackLabel: 'Enter Password',
+      });
+
+      if (result.success) {
+        router.replace('/main');
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.container}>
+      <StatusBar style="light" />
+
+      <MainBackground>
+        <View style={styles.contentContainer}>
+          {/* Header Section */}
+          <Animated.View entering={FadeInDown.delay(200).duration(1000)} style={styles.header}>
+            <View style={styles.logoContainer}>
+              <Image
+                source={require('../../assets/images/hospital_logo.png')}
+                style={styles.logoImage}
+                resizeMode="contain"
+              />
+            </View>
+            <Text variant="headlineMedium" style={styles.title}>
+              FNLGHTC
+            </Text>
+            <Text variant="bodyMedium" style={styles.subtitle}>
+              Hospital Multi-Information System
+            </Text>
+          </Animated.View>
+
+          {/* Glassmorphism Form Card */}
+          <Animated.View entering={FadeInUp.delay(600).springify()} style={styles.cardContainer}>
+            <BlurView intensity={40} tint="light" style={styles.blurContainer}>
+              <View style={styles.formContent}>
                 <TextInput
                   label="Email Address"
                   value={email}
@@ -85,10 +127,12 @@ export default function LoginScreen() {
                   mode="outlined"
                   keyboardType="email-address"
                   autoCapitalize="none"
+                  left={<TextInput.Icon icon="email-outline" color="#2DD4BF" />}
                   style={styles.input}
-                  left={<TextInput.Icon icon="email-outline" color={COLORS.slate} />}
-                  outlineColor={COLORS.slate + "40"}
-                  activeOutlineColor={COLORS.primary}
+                  outlineColor="rgba(255,255,255,0.2)"
+                  activeOutlineColor="#2DD4BF"
+                  textColor="#FFF"
+                  theme={{ colors: { onSurfaceVariant: 'rgba(255,255,255,0.6)' }, roundness: 16 }}
                 />
 
                 <TextInput
@@ -97,65 +141,171 @@ export default function LoginScreen() {
                   onChangeText={setPassword}
                   mode="outlined"
                   secureTextEntry={!showPassword}
+                  left={<TextInput.Icon icon="lock" color="#2DD4BF" />}
+                  right={<TextInput.Icon icon={showPassword ? "eye-off" : "eye"} color="rgba(255,255,255,0.6)" onPress={() => setShowPassword(!showPassword)} />}
                   style={styles.input}
-                  left={<TextInput.Icon icon="lock-outline" color={COLORS.slate} />}
-                  right={<TextInput.Icon icon={showPassword ? "eye-off" : "eye"} color={COLORS.slate} onPress={() => setShowPassword(!showPassword)} />}
-                  outlineColor={COLORS.slate + "40"}
-                  activeOutlineColor={COLORS.primary}
+                  outlineColor="rgba(255,255,255,0.2)"
+                  activeOutlineColor="#2DD4BF"
+                  textColor="#FFF"
+                  theme={{ colors: { onSurfaceVariant: 'rgba(255,255,255,0.6)' }, roundness: 16 }}
                 />
 
-                <TouchableOpacity style={styles.forgotPass}>
-                    <Text style={{ color: COLORS.accent, fontWeight: 'bold' }}>Forgot Password?</Text>
+                <TouchableOpacity onPress={() => { }}>
+                  <Text style={[styles.forgotPassword, { color: '#2DD4BF' }]}>Forgot Password?</Text>
                 </TouchableOpacity>
 
                 <Button
                   mode="contained"
                   onPress={handleLogin}
+                  loading={loading}
                   disabled={loading}
-                  style={styles.loginBtn}
-                  buttonColor={COLORS.primary}
+                  style={styles.loginButton}
+                  buttonColor="#2DD4BF"
                   contentStyle={{ height: 56 }}
+                  labelStyle={{ fontSize: 16, fontWeight: '900', letterSpacing: 1, color: '#0F172A' }}
                 >
-                  {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.loginBtnText}>LOGIN TO SYSTEM</Text>}
+                  LOGIN
                 </Button>
 
-                <View style={styles.signupContainer}>
-                  <Text style={{ color: COLORS.slate }}>Don't have an account? </Text>
-                  <TouchableOpacity onPress={() => router.push('/auth/signup')}>
-                    <Text style={{ color: COLORS.accent, fontWeight: "bold" }}>Sign Up</Text>
+                {isBiometricSupported && (
+                  <TouchableOpacity style={styles.biometricButton} onPress={handleBiometricAuth}>
+                    <View style={[styles.biometricIconCircle, { borderColor: 'rgba(45, 212, 191, 0.4)', backgroundColor: 'rgba(45, 212, 191, 0.15)' }]}>
+                      <Ionicons name="finger-print" size={28} color="#2DD4BF" />
+                    </View>
+                    <Text style={{ color: 'rgba(255,255,255,0.8)', marginTop: 8, fontSize: 12, fontWeight: '700' }}>Biometric Access</Text>
                   </TouchableOpacity>
-                </View>
-            </View>
+                )}
+              </View>
+            </BlurView>
+          </Animated.View>
 
-            <Text style={styles.footer}>© 2026 FNLGHTC HIS • Secure V.2.1</Text>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </View>
+          {/* Footer */}
+          <Animated.View entering={FadeInUp.delay(800)} style={styles.footerContainer}>
+            <View style={styles.footer}>
+              <Text style={styles.footerText}>New to the system?</Text>
+              <TouchableOpacity onPress={() => router.push('/auth/signup')}>
+                <Text style={styles.signupLink}>Create Account</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.versionText}>System Version: 2.1.0</Text>
+          </Animated.View>
+        </View>
+      </MainBackground>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#020617" },
-  scrollContent: { padding: 24, justifyContent: "center", minHeight: "100%" },
-  header: { alignItems: "center", marginBottom: 40 },
-  logoCircle: { width: 100, height: 100, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.05)', justifyContent: 'center', alignItems: 'center', marginBottom: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  logo: { width: 70, height: 70 },
-  title: { fontWeight: "bold", color: "#fff", letterSpacing: 1 },
-  subtitle: { color: COLORS.slate, letterSpacing: 0.5, marginTop: 4 },
-  
-  formCard: { 
-     backgroundColor: 'rgba(15, 23, 42, 0.4)', 
-     padding: 24, 
-     borderRadius: 24, 
-     borderWidth: 1, 
-     borderColor: 'rgba(255,255,255,0.05)',
+  container: {
+    flex: 1,
+    backgroundColor: '#020617',
   },
-  formTitle: { fontSize: 13, fontWeight: 'bold', color: COLORS.primary, letterSpacing: 2, marginBottom: 24, textAlign: 'center' },
-  input: { marginBottom: 16, backgroundColor: 'transparent' },
-  forgotPass: { alignSelf: 'flex-end', marginBottom: 24 },
-  loginBtn: { borderRadius: 16, elevation: 8, shadowColor: COLORS.primary },
-  loginBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 16, letterSpacing: 1 },
-  signupContainer: { flexDirection: "row", justifyContent: "center", marginTop: 24 },
-  footer: { textAlign: "center", color: 'rgba(148, 163, 184, 0.4)', fontSize: 11, marginTop: 40, letterSpacing: 1 },
+  contentContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 24,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+  logoContainer: {
+    width: 100,
+    height: 100,
+    backgroundColor: 'rgba(255,255,255,1)',
+    borderRadius: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+    borderWidth: 2,
+    borderColor: 'rgba(45, 212, 191, 0.5)',
+  },
+  logoImage: {
+    width: 85,
+    height: 85,
+  },
+  title: {
+    fontWeight: '900',
+    letterSpacing: 2,
+    color: '#FFF',
+    fontSize: 28,
+  },
+  subtitle: {
+    color: 'rgba(255,255,255,0.8)',
+    marginTop: 4,
+    fontSize: 14,
+    letterSpacing: 1,
+    fontWeight: '600'
+  },
+  cardContainer: {
+    borderRadius: 32,
+    overflow: 'hidden',
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: GLASS_BORDER,
+  },
+  blurContainer: {
+    padding: 0,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+  formContent: {
+    padding: 24,
+  },
+  input: {
+    backgroundColor: 'rgba(0,0,0,0.15)',
+    marginBottom: 16,
+  },
+  forgotPassword: {
+    textAlign: 'right',
+    marginBottom: 24,
+    fontWeight: '900',
+    fontSize: 13,
+  },
+  loginButton: {
+    borderRadius: 20,
+    elevation: 8,
+    shadowColor: '#2DD4BF',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    marginBottom: 24,
+  },
+  biometricButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  biometricIconCircle: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  footerContainer: {
+    marginTop: 10,
+    alignItems: 'center',
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  footerText: {
+    color: 'rgba(255,255,255,0.6)',
+    marginRight: 6,
+    fontWeight: '600'
+  },
+  signupLink: {
+    fontWeight: '900',
+    color: '#FFF',
+    textDecorationLine: 'underline',
+  },
+  versionText: {
+    color: 'rgba(255,255,255,0.4)',
+    fontSize: 10,
+    marginTop: 16,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    fontWeight: '900'
+  },
 });
